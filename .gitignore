@@ -1,0 +1,46 @@
+# Node modules
+node_modules/
+
+# Expo
+.expo/
+.expo-shared/
+
+# React Native
+.expo-shared/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+coverage/
+
+# Build outputs
+dist/
+build/
+
+# Android
+android/app/build/
+android/app/release/
+android/.gradle/
+android/local.properties
+android/app/.cxx/
+
+# iOS
+ios/Pods/
+ios/build/
