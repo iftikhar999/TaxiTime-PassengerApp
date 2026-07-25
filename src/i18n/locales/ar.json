@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "title": "الإعدادات",
+    "notifications": "الإشعارات والخصوصية",
+    "pushNotifications": "إشعارات التطبيق",
+    "email": "البريد الإلكتروني",
+    "sms": "الرسائل النصية",
+    "appExperience": "تجربة التطبيق",
+    "language": "اللغة",
+    "languageRoadmap": "دعم اللغات المتعددة قيد التطوير.",
+    "mapType": "نوع الخريطة",
+    "mapStandard": "عادي",
+    "mapSatellite": "قمر صناعي",
+    "darkMode": "الوضع الداكن",
+    "darkModeNote": "تم تفعيل الوضع الفاتح — قم بالتبديل.",
+    "accessibility": "إمكانية الوصول",
+    "largerText": "نص أكبر",
+    "highContrast": "تباين عالٍ",
+    "deleteAccount": "حذف الحساب",
+    "deleteConfirmTitle": "حذف حسابك؟",
+    "deleteConfirmBody": "سيؤدي هذا إلى إزالة ملفك الشخصي وأماكنك المحفوظة وطرق الدفع وسجل الرحلات بشكل دائم. لا يمكن التراجع عن هذا الإجراء.",
+    "cancel": "إلغاء",
+    "delete": "حذف"
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "ok": "موافق",
+    "back": "رجوع",
+    "loading": "جاري التحميل…"
+  },
+  "languages": {
+    "en": "English",
+    "ar": "العربية"
+  }
+}

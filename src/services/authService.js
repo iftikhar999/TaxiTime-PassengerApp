@@ -13,28 +13,34 @@ import { API_ENDPOINTS, CACHE_CONFIG } from '../config/api';
 export const login = async (credentials) => {
   try {
     const { email, phone, password } = credentials;
-    
+
     const response = await apiClient.post(API_ENDPOINTS.AUTH.LOGIN, {
       email: email || undefined,
       phone: phone || undefined,
       password,
     });
 
-    const { user, token, refreshToken } = response.data;
+    const data = response.data;
+    const user = data.user;
+    const token = data.token;
+    const refreshToken = data.refreshToken || '';
 
-    // Save tokens and user data
-    await AsyncStorage.multiSet([
-      [CACHE_CONFIG.AUTH_TOKEN, token],
-      [CACHE_CONFIG.REFRESH_TOKEN, refreshToken],
-      [CACHE_CONFIG.USER_PROFILE, JSON.stringify(user)],
-    ]);
+    // Save tokens and user data to AsyncStorage
+    const pairs = [
+      ['auth_token', token],
+      ['refresh_token', refreshToken],
+      ['user_profile', JSON.stringify(user)],
+    ];
+    await AsyncStorage.multiSet(pairs);
 
+    console.log('✅ Login successful, tokens saved');
     return { success: true, user, token };
   } catch (error) {
     console.error('Login error:', error);
+    const msg = error?.data?.message || error?.message || 'Login failed';
     return {
       success: false,
-      message: error.message || 'Login failed',
+      message: msg,
       error,
     };
   }
@@ -47,21 +53,25 @@ export const register = async (userData) => {
   try {
     const response = await apiClient.post(API_ENDPOINTS.AUTH.REGISTER, userData);
 
-    const { user, token, refreshToken } = response.data;
+    const data = response.data;
+    const user = data.user;
+    const token = data.token;
+    const refreshToken = data.refreshToken || '';
 
-    // Save tokens and user data
     await AsyncStorage.multiSet([
-      [CACHE_CONFIG.AUTH_TOKEN, token],
-      [CACHE_CONFIG.REFRESH_TOKEN, refreshToken],
-      [CACHE_CONFIG.USER_PROFILE, JSON.stringify(user)],
+      ['auth_token', token],
+      ['refresh_token', refreshToken],
+      ['user_profile', JSON.stringify(user)],
     ]);
 
+    console.log('✅ Registration successful, tokens saved');
     return { success: true, user, token };
   } catch (error) {
     console.error('Registration error:', error);
+    const msg = error?.data?.message || error?.message || 'Registration failed';
     return {
       success: false,
-      message: error.message || 'Registration failed',
+      message: msg,
       error,
     };
   }

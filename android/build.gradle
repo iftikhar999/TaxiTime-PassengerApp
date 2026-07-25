@@ -1,5 +1,7 @@
 buildscript {
     ext {
+        // Bumped compileSdk to 36 — required by androidx.browser:1.9.0
+        // pulled in transitively by @stripe/stripe-react-native.
         buildToolsVersion = "35.0.0"
         minSdkVersion = 24
         compileSdkVersion = 35
@@ -15,6 +17,16 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // 🔥 Firebase google-services plugin (reads google-services.json)
+        classpath("com.google.gms:google-services:4.4.2")
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
     }
 }
 

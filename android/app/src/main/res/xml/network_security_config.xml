@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Cleartext HTTP: local dev loopbacks + Lightsail origin (until real TLS
+         cert is in place; user directive 2026-04-20 to target http://IP). -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">54.252.241.150</domain>
+        <trust-anchors>
+            <certificates src="@raw/abtaxi_prod" />
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- Default: HTTPS only, system CAs. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -132,30 +132,42 @@ class SocketService {
   setupRideEventHandlers() {
     if (!this.socket) return;
 
-    // Ride lifecycle events
-    this.socket.on(SOCKET_EVENTS.RIDE.REQUESTED, (data) => {
-      console.log('Ride requested event:', data);
-      this.notifyListeners(SOCKET_EVENTS.RIDE.REQUESTED, data);
+    // Job lifecycle events (backend uses job:* naming)
+    this.socket.on('job:accepted', (data) => {
+      console.log('Job accepted event:', data);
+      this.notifyListeners('job:accepted', data);
     });
 
-    this.socket.on(SOCKET_EVENTS.RIDE.ACCEPTED, (data) => {
-      console.log('Ride accepted event:', data);
-      this.notifyListeners(SOCKET_EVENTS.RIDE.ACCEPTED, data);
+    this.socket.on('job:data:updated', (data) => {
+      console.log('Job data updated event:', data);
+      this.notifyListeners('job:data:updated', data);
     });
 
-    this.socket.on(SOCKET_EVENTS.RIDE.STARTED, (data) => {
-      console.log('Ride started event:', data);
-      this.notifyListeners(SOCKET_EVENTS.RIDE.STARTED, data);
+    this.socket.on('job:progress:updated', (data) => {
+      console.log('Job progress updated event:', data);
+      this.notifyListeners('job:progress:updated', data);
     });
 
-    this.socket.on(SOCKET_EVENTS.RIDE.COMPLETED, (data) => {
-      console.log('Ride completed event:', data);
-      this.notifyListeners(SOCKET_EVENTS.RIDE.COMPLETED, data);
+    this.socket.on('job_completed', (data) => {
+      console.log('Job completed event:', data);
+      this.notifyListeners('job_completed', data);
     });
 
-    this.socket.on(SOCKET_EVENTS.RIDE.CANCELLED, (data) => {
-      console.log('Ride cancelled event:', data);
-      this.notifyListeners(SOCKET_EVENTS.RIDE.CANCELLED, data);
+    this.socket.on('job:cancelled', (data) => {
+      console.log('Job cancelled event:', data);
+      this.notifyListeners('job:cancelled', data);
+    });
+
+    this.socket.on('meter:telemetry:update', (data) => {
+      this.notifyListeners('meter:telemetry:update', data);
+    });
+
+    this.socket.on('meter:stopped', (data) => {
+      this.notifyListeners('meter:stopped', data);
+    });
+
+    this.socket.on('payment:verified', (data) => {
+      this.notifyListeners('payment:verified', data);
     });
 
     // Driver location updates
@@ -295,7 +307,7 @@ class SocketService {
    */
   async requestCancellation(rideId, reason) {
     try {
-      const response = await this.emit(SOCKET_EVENTS.RIDE.CANCELLED, {
+      const response = await this.emit('cancelJob', {
         rideId,
         reason,
         timestamp: Date.now(),

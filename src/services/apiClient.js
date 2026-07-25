@@ -29,7 +29,7 @@ apiClient.interceptors.request.use(
     try {
       // Get token from AsyncStorage
       const token = await AsyncStorage.getItem(CACHE_CONFIG.AUTH_TOKEN);
-      
+
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -38,6 +38,7 @@ apiClient.interceptors.request.use(
       if (__DEV__) {
         console.log('📤 API Request:', {
           method: config.method?.toUpperCase(),
+          baseURL: config.baseURL,
           url: config.url,
           data: config.data,
         });
@@ -72,8 +73,12 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Log error in development
-    if (__DEV__) {
+    // Log error in development. Callers who poll (SearchingDriverScreen /
+    // DriverAssignedScreen) pass `config.silent = true` so expected 404s or
+    // transient 5xx don't spam RN's LogBox — which surfaces every console.error
+    // as a red/yellow banner toast on top of the UI.
+    const isSilent = originalRequest?.silent === true;
+    if (__DEV__ && !isSilent) {
       console.error('❌ API Error:', {
         url: error.config?.url,
         status: error.response?.status,
@@ -82,14 +87,15 @@ apiClient.interceptors.response.use(
       });
     }
 
-    // Handle 401 Unauthorized - Token expired
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Handle 401 Unauthorized - Token expired (skip for auth endpoints)
+    const isAuthEndpoint = originalRequest?.url?.includes('/api/auth/');
+    if (error.response?.status === 401 && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
 
       try {
         // Try to refresh token
         const refreshToken = await AsyncStorage.getItem(CACHE_CONFIG.REFRESH_TOKEN);
-        
+
         if (refreshToken) {
           const response = await axios.post(
             `${API_CONFIG.BASE_URL}/api/auth/refresh`,
@@ -270,6 +276,15 @@ export const apiHelpers = {
       },
     });
   },
+};
+
+// Standalone export for getAuthToken (used by socketService)
+export const getAuthToken = async () => {
+  try {
+    return await AsyncStorage.getItem('auth_token');
+  } catch (error) {
+    return null;
+  }
 };
 
 export default apiClient;

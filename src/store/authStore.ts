@@ -1,14 +1,14 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {create} from 'zustand';
 
-export interface User {
+interface User {
   id: string;
+  firstName: string;
+  lastName: string;
   email: string;
-  name: string;
   phone: string;
   avatar?: string;
-  isVerified: boolean;
+  role: string;
+  rating?: {average: number; count: number};
 }
 
 interface AuthState {
@@ -16,54 +16,21 @@ interface AuthState {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  setUser: (user: User) => void;
+  setToken: (token: string) => void;
   login: (user: User, token: string) => void;
   logout: () => void;
-  updateUser: (user: Partial<User>) => void;
   setLoading: (loading: boolean) => void;
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set, get) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
-      isLoading: false,
-
-      login: (user: User, token: string) => {
-        set({
-          user,
-          token,
-          isAuthenticated: true,
-          isLoading: false,
-        });
-      },
-
-      logout: () => {
-        set({
-          user: null,
-          token: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
-      },
-
-      updateUser: (userData: Partial<User>) => {
-        const currentUser = get().user;
-        if (currentUser) {
-          set({
-            user: { ...currentUser, ...userData },
-          });
-        }
-      },
-
-      setLoading: (loading: boolean) => {
-        set({ isLoading: loading });
-      },
-    }),
-    {
-      name: 'auth-storage',
-      storage: createJSONStorage(() => AsyncStorage),
-    }
-  )
-);
+export const useAuthStore = create<AuthState>(set => ({
+  user: null,
+  token: null,
+  isAuthenticated: false,
+  isLoading: true,
+  setUser: user => set({user}),
+  setToken: token => set({token}),
+  login: (user, token) => set({user, token, isAuthenticated: true, isLoading: false}),
+  logout: () => set({user: null, token: null, isAuthenticated: false, isLoading: false}),
+  setLoading: isLoading => set({isLoading}),
+}));

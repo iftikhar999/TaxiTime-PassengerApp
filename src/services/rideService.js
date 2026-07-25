@@ -199,9 +199,32 @@ export const decodePolyline = (encoded) => {
  */
 export const createRide = async (rideData) => {
   try {
-    const { pickup, destination, vehicleType, requirements, companyId, estimatedFare } = rideData;
+    const {
+      pickup,
+      destination,
+      vehicleType,
+      requirements,
+      companyId,
+      estimatedFare,
+      // 🎯 jobType — TAXI | DELIVERY | COURIER. Backend uses this to set both
+      // the legacy `type` and the canonical `serviceType` column so the
+      // service-type gate routes the job to the right driver pool.
+      jobType,
+      instructions,
+      paymentMethod,
+      stops, // 🆕 Courier multi-stop — array of {type, address, latitude, longitude, ...}
+    } = rideData;
 
     const response = await apiClient.post(API_ENDPOINTS.RIDES.CREATE, {
+      // Backend POST /api/passenger/rides expects flat pickup/dropoff fields,
+      // not nested objects. Send both shapes for back-compat with any
+      // older server revision.
+      pickupAddress: pickup.address,
+      pickupLatitude: pickup.latitude,
+      pickupLongitude: pickup.longitude,
+      dropoffAddress: destination.address,
+      dropoffLatitude: destination.latitude,
+      dropoffLongitude: destination.longitude,
       pickup: {
         latitude: pickup.latitude,
         longitude: pickup.longitude,
@@ -214,13 +237,17 @@ export const createRide = async (rideData) => {
       },
       vehicleType,
       requirements: {
-        passengers: requirements.passengers || 1,
-        bags: requirements.bags || 0,
-        wheelchair: requirements.wheelchair || false,
-        towService: requirements.towService || false,
+        passengers: requirements?.passengers || 1,
+        bags: requirements?.bags || 0,
+        wheelchair: requirements?.wheelchair || false,
+        towService: requirements?.towService || false,
       },
       companyId,
       estimatedFare,
+      jobType: (jobType || 'TAXI').toUpperCase(),
+      instructions,
+      paymentMethod,
+      ...(Array.isArray(stops) && stops.length ? { stops } : {}),
     });
 
     return {

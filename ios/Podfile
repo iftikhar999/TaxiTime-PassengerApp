@@ -1,0 +1,57 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+# Fix Swift pod compatibility (Firebase + react-native-config + others
+# that transitively pull in GoogleUtilities, which doesn't define modules
+# unless modular_headers is on).
+use_modular_headers!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'PassengerAppV2' do
+  config = use_native_modules!
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  post_install do |installer|
+    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+
+    # react-native-config: inject "Config node_modules/react-native-config"
+    # build phase so .env is baked into the app bundle at build time.
+    dotenv_script = '"${SRCROOT}/../node_modules/react-native-config/ios/ReactNativeConfig/BuildDotenvConfig.ruby.sh"'
+    project = Xcodeproj::Project.open(File.join(__dir__, 'PassengerAppV2.xcodeproj'))
+    project.targets.each do |target|
+      next unless target.name == 'PassengerAppV2'
+      existing = target.shell_script_build_phases.find { |p| p.name == 'Config node_modules/react-native-config' }
+      unless existing
+        phase = target.new_shell_script_build_phase('Config node_modules/react-native-config')
+        phase.shell_script = dotenv_script
+        phase.show_env_vars_in_log = '0'
+        target.build_phases.delete(phase)
+        target.build_phases.insert(1, phase)
+      end
+    end
+    project.save
+  end
+end

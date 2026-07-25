@@ -1,0 +1,36 @@
+{
+  "settings": {
+    "title": "Settings",
+    "notifications": "NOTIFICATIONS & PRIVACY",
+    "pushNotifications": "Push Notifications",
+    "email": "Email",
+    "sms": "SMS",
+    "appExperience": "APP EXPERIENCE",
+    "language": "Language",
+    "languageRoadmap": "Multi-language support is on the roadmap.",
+    "mapType": "Map Type",
+    "mapStandard": "STANDARD",
+    "mapSatellite": "SATELLITE",
+    "darkMode": "Dark Mode",
+    "darkModeNote": "Light theme available — toggle to switch.",
+    "accessibility": "ACCESSIBILITY",
+    "largerText": "Larger Text",
+    "highContrast": "High Contrast",
+    "deleteAccount": "Delete Account",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmBody": "This permanently removes your profile, saved places, payment methods, and ride history. This action cannot be undone.",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "back": "Back",
+    "loading": "Loading…"
+  },
+  "languages": {
+    "en": "English",
+    "ar": "العربية"
+  }
+}
